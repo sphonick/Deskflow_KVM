@@ -140,4 +140,6 @@ Keep a spare keyboard/mouse on the Mac. If you ever get stuck there, quitting De
 
 - **Alt+Tab stops working or Alt acts as the Windows key:** the K650 has flipped to its macOS layout, which swaps Alt and Start. Switch it back with `solaar config "K650" multiplatform Windows`.
 
+- **Keyboard stops working mid-session but the mouse still works:** the keyboard's wireless link to the receiver has stalled; Deskflow and the network are fine. Turn the keyboard off and on with its power switch, and it reconnects in a couple of seconds without replugging the receiver. If it keeps happening, move the receiver closer with a short USB extension cable, rather than leaving it behind the monitor.
+
 **Logitech note:** Solaar can only switch hosts on devices with Easy-Switch (HID++ feature CHANGE HOST 0x1814, e.g. MX Keys S / MX Master 3S). The K650/M650 are single-host, which is why this setup uses Deskflow.
