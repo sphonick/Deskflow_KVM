@@ -7,7 +7,7 @@
 BUS=4                      # I2C bus of the panel
 NATIVE=03                  # VCP 0x60 value for the Linux/native input
 HDMI=11                    # VCP 0x60 value for the HDMI input the Mac uses
-MAC=mac-mini.local         # Mac mDNS name, or its reserved IP if mDNS is flaky (SSH key login must work)
+MAC=mac-mini.local         # fallback; normally taken from the live Deskflow connection (SSH key login must work)
 # ---------------------------------------------------------------------------------------------
 #
 # NOTES (learned the hard way on an HP Envy 34 AIO):
@@ -49,7 +49,12 @@ ddcutil --bus $BUS --noverify setvcp 60 0x$target >/dev/null 2>&1
 if [ "$target" = "$HDMI" ]; then
   start_awake
   sleep 1
-  timeout 12 ssh -o BatchMode=yes -o ConnectTimeout=3 $MAC \
+  # Find the Mac from its live Deskflow connection (port 24800): its IP can change
+  # (DHCP reservation lost or private Wi-Fi address), and its mDNS name is flaky.
+  peer=$(ss -Htn state established '( sport = :24800 )' | awk '{print $4}' |
+         sed -E 's/:[0-9]+$//; s/^\[//; s/\]$//; s/^::ffff://' | head -1)
+  [ -n "$peer" ] && MAC=$peer
+  timeout 12 ssh -o BatchMode=yes -o ConnectTimeout=3 -o StrictHostKeyChecking=accept-new $MAC \
     'pmset displaysleepnow; sleep 3; caffeinate -u -t 2' >/dev/null 2>&1
   sleep 2
 else

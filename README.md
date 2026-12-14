@@ -84,7 +84,7 @@ Optional fallback shortcut (Cinnamon): Keyboard → Shortcuts → Custom → `~/
 - **Linux → Mac** (normal key; used to wake the Mac's display): enable Remote Login on the Mac, then run `ssh-copy-id <mac-user>@<mac>.local`. On the Mac, also run `sudo pmset -a displaysleep 0 sleep 0`. If the Mac goes into system sleep, it drops off Deskflow and the hotkey logs "not enough computers to toggle".
 - **Mac → Linux** (restricted key): on the Mac, run `ssh-keygen -t ed25519 -N "" -C mac-deskflow-toggle -f ~/.ssh/id_deskflow_toggle`. Add its `.pub` to Linux `~/.ssh/authorized_keys` in the format shown in `linux/authorized_keys.example`. Check it from the Mac with `ssh -i ~/.ssh/id_deskflow_toggle <linux-user>@<linux>.local whoami`, which should print `denied`.
 
-Use mDNS `.local` names or a DHCP-reserved IP, because macOS private Wi-Fi addresses can change the Mac's IP. On the reference setup, the Mac's mDNS name stopped resolving from Linux, so `toggle-input` uses the reserved IP.
+Use mDNS `.local` names or a DHCP-reserved IP, because macOS private Wi-Fi addresses can change the Mac's IP. On the reference setup, the Mac's mDNS name stopped resolving from Linux, and later its reserved IP changed too, so `toggle-input` now takes the Mac's address from its live Deskflow connection (port 24800) and uses `MAC` only as a fallback.
 
 ### 3. Deskflow
 - **Linux:** run `flatpak install flathub org.deskflow.deskflow`. The GitHub `.deb`s target newer Ubuntu than Mint 22.
@@ -117,6 +117,7 @@ Keep a spare keyboard/mouse on the Mac. If you ever get stuck there, quitting De
 **Monitor / HDMI**
 - **HDMI → native takes about 8 s, and repeating the command restarts the delay.** Retry loops leave the panel stuck on HDMI. Send one command and wait. The script locks out repeats.
 - **The HDMI input stays black after switching,** even though the Mac says the display is connected. It isn't display sleep. Unplugging and replugging the cable fixes it; turning the Mac's display off and on (`pmset displaysleepnow` then `caffeinate -u`) does the same in software. This doesn't drop the Deskflow session.
+- **Black screen on the Mac after switching** can also mean the Mac's IP changed, so the display wake didn't reach it. `toggle-input` now finds the Mac through the Deskflow connection to avoid this.
 - **The panel ignores a set issued right after a read,** hence the 0.5 s pause.
 
 **Deskflow on Cinnamon (X11)**
